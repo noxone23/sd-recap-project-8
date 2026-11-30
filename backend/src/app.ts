@@ -1,13 +1,27 @@
 import express from "express";
 import type { ErrorRequestHandler, RequestHandler } from "express";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./auth.js";
+import { requireAuth } from "./middleware/requireAuth.js";
 
 export const app = express();
+
+// Better Auth reads the request body itself, so it comes before express.json()
+app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+app.get("/api/me", requireAuth, (_req, res) => {
+  const { name, email, image } = res.locals.user;
+  res.json({ name, email, image });
+});
+
+// every card route needs a login
+app.use("/api/cards", requireAuth);
 
 const notFound: RequestHandler = (_req, res) => {
   res.status(404).json({ error: "Not found" });

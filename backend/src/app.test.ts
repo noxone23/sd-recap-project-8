@@ -9,3 +9,16 @@ describe("GET /api/health", () => {
     expect(res.body).toEqual({ status: "ok" });
   });
 });
+
+describe("protected routes", () => {
+  it("GET /api/me answers 401 without a login", async () => {
+    const res = await request(app).get("/api/me");
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: "Not logged in" });
+  });
+
+  it("GET /api/cards answers 401 without a login", async () => {
+    const res = await request(app).get("/api/cards");
+    expect(res.status).toBe(401);
+  });
+});

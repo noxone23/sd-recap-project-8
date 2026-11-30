@@ -1,6 +1,7 @@
 import useSWR from 'swr'
 import { fetchMe, NotLoggedInError } from './api'
 import { authClient } from './auth'
+import CardForm from './CardForm'
 
 function App() {
   const { data: user, error, isLoading, mutate } = useSWR('/api/me', fetchMe, {
@@ -30,9 +31,12 @@ function App() {
     <main>
       <h1>Flashcards</h1>
       {user ? (
-        <p>
-          Logged in as {user.name} <button onClick={logOut}>Log out</button>
-        </p>
+        <>
+          <p>
+            Logged in as {user.name} <button onClick={logOut}>Log out</button>
+          </p>
+          <CardForm />
+        </>
       ) : (
         <button onClick={logIn}>Log in with GitHub</button>
       )}

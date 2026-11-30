@@ -3,6 +3,7 @@ import type { ErrorRequestHandler, RequestHandler } from "express";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./auth.js";
 import { requireAuth } from "./middleware/requireAuth.js";
+import { cardsRouter } from "./routes/cards.js";
 
 export const app = express();
 
@@ -21,7 +22,7 @@ app.get("/api/me", requireAuth, (_req, res) => {
 });
 
 // every card route needs a login
-app.use("/api/cards", requireAuth);
+app.use("/api/cards", requireAuth, cardsRouter);
 
 const notFound: RequestHandler = (_req, res) => {
   res.status(404).json({ error: "Not found" });

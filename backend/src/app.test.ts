@@ -1,6 +1,8 @@
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "./app.js";
+import { auth } from "./auth.js";
+import { Card } from "./models/Card.js";
 
 describe("GET /api/health", () => {
   it("answers with status ok", async () => {
@@ -20,5 +22,57 @@ describe("protected routes", () => {
   it("GET /api/cards answers 401 without a login", async () => {
     const res = await request(app).get("/api/cards");
     expect(res.status).toBe(401);
+  });
+});
+
+describe("POST /api/cards", () => {
+  const validCard = {
+    question: "What does CORS stand for?",
+    answer: "Cross-Origin Resource Sharing",
+    topic: "web",
+  };
+
+  beforeEach(() => {
+    // act as a logged-in user and do not touch the database
+    vi.spyOn(auth.api, "getSession").mockResolvedValue({
+      user: { id: "user-1", name: "Ada" },
+    } as never);
+    vi.spyOn(Card, "create").mockResolvedValue({
+      id: "abc",
+      ...validCard,
+      known: false,
+    } as never);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("creates a card and answers 201", async () => {
+    const res = await request(app).post("/api/cards").send(validCard);
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({ id: "abc", ...validCard, known: false });
+  });
+  it("answers 400 when the question is empty", async () => {
+    const res = await request(app)
+      .post("/api/cards")
+      .send({ ...validCard, question: "   " });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Question is required" });
+    expect(Card.create).not.toHaveBeenCalled();
+  });
+  it("answers 400 when the question is too long", async () => {
+    const res = await request(app)
+      .post("/api/cards")
+      .send({ ...validCard, question: "x".repeat(201) });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Question must be at most 200 characters" });
+    expect(Card.create).not.toHaveBeenCalled();
+  });
+  it("takes the owner from the session, not from the body", async () => {
+    await request(app)
+      .post("/api/cards")
+      .send({ ...validCard, userId: "someone-else" });
+    expect(Card.create).toHaveBeenCalledWith({ ...validCard, userId: "user-1" });
   });
 });

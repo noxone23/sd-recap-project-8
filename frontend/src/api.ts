@@ -13,3 +13,31 @@ export async function fetchMe(): Promise<User> {
   if (!res.ok) throw new Error(`Backend answered with ${res.status}`)
   return res.json()
 }
+
+export type Card = {
+  id: string
+  question: string
+  answer: string
+  topic: string
+  known: boolean
+}
+
+export type NewCard = {
+  question: string
+  answer: string
+  topic: string
+}
+
+// the backend answers errors as { "error": "message" }, we pass that message on to the form
+export async function createCard(input: NewCard): Promise<Card> {
+  const res = await fetch('/api/cards', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.error ?? `Backend answered with ${res.status}`)
+  }
+  return res.json()
+}

@@ -28,10 +28,26 @@ export type NewCard = {
   topic: string
 }
 
+export type CardUpdate = NewCard & { known: boolean }
+
 // the backend answers errors as { "error": "message" }, we pass that message on to the form
 export async function createCard(input: NewCard): Promise<Card> {
   const res = await fetch('/api/cards', {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.error ?? `Backend answered with ${res.status}`)
+  }
+  return res.json()
+}
+
+// PUT replaces all four fields, errors come back as { "error": "message" } like at createCard
+export async function updateCard(id: string, input: CardUpdate): Promise<Card> {
+  const res = await fetch(`/api/cards/${id}`, {
+    method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   })

@@ -1,5 +1,6 @@
 import useSWR from 'swr'
 import { fetchCards } from './api'
+import CardItem from './CardItem'
 
 function CardList() {
   const { data: cards, error, isLoading, mutate } = useSWR('/api/cards', fetchCards, {
@@ -24,10 +25,7 @@ function CardList() {
       <h2>My cards</h2>
       <ul>
         {cards.map((card) => (
-          <li key={card.id}>
-            <strong>{card.question}</strong> {card.answer}
-            {card.topic && <em> ({card.topic})</em>}
-          </li>
+          <CardItem key={card.id} card={card} onChanged={() => mutate()} />
         ))}
       </ul>
     </section>

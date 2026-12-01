@@ -1,38 +1,46 @@
 import { Router } from "express";
+import mongoose from "mongoose";
 import { Card, toCardResponse } from "../models/Card.js";
 
 export const cardsRouter = Router();
 
-cardsRouter.post("/", async (req, res) => {
-  const { question, answer, topic = "" } = req.body ?? {};
+function parseCardInput(body: unknown) {
+  const { question, answer, topic = "" } = (body ?? {}) as Record<string, unknown>;
 
   if (typeof question !== "string" || question.trim() === "") {
-    res.status(400).json({ error: "Question is required" });
-    return;
+    return { error: "Question is required" };
   }
   if (question.trim().length > 200) {
-    res.status(400).json({ error: "Question must be at most 200 characters" });
-    return;
+    return { error: "Question must be at most 200 characters" };
   }
   if (typeof answer !== "string" || answer.trim() === "") {
-    res.status(400).json({ error: "Answer is required" });
-    return;
+    return { error: "Answer is required" };
   }
   if (answer.trim().length > 500) {
-    res.status(400).json({ error: "Answer must be at most 500 characters" });
-    return;
+    return { error: "Answer must be at most 500 characters" };
   }
   if (typeof topic !== "string" || topic.trim().length > 40) {
-    res
-      .status(400)
-      .json({ error: "Topic must be a text of at most 40 characters" });
+    return { error: "Topic must be a text of at most 40 characters" };
+  }
+
+  return {
+    data: {
+      question: question.trim(),
+      answer: answer.trim(),
+      topic: topic.trim(),
+    },
+  };
+}
+
+cardsRouter.post("/", async (req, res) => {
+  const parsed = parseCardInput(req.body);
+  if ("error" in parsed) {
+    res.status(400).json({ error: parsed.error });
     return;
   }
 
   const card = await Card.create({
-    question: question.trim(),
-    answer: answer.trim(),
-    topic: topic.trim(),
+    ...parsed.data,
     userId: res.locals.user.id,
   });
 
@@ -45,4 +53,36 @@ cardsRouter.get("/", async (req, res) => {
   });
 
   res.json(cards.map(toCardResponse));
+});
+
+cardsRouter.put("/:id", async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  const parsed = parseCardInput(req.body);
+  if ("error" in parsed) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  const { known } = req.body;
+  if (typeof known !== "boolean") {
+    res.status(400).json({ error: "Known must be true or false" });
+    return;
+  }
+
+  const card = await Card.findOneAndUpdate(
+    { _id: id, userId: res.locals.user.id },
+    { ...parsed.data, known },
+    { new: true },
+  );
+  if (!card) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  res.json(toCardResponse(card));
 });

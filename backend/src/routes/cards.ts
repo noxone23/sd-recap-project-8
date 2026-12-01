@@ -5,7 +5,11 @@ import { Card, toCardResponse } from "../models/Card.js";
 export const cardsRouter = Router();
 
 function parseCardInput(body: unknown) {
-  const { question, answer, topic = "" } = (body ?? {}) as Record<string, unknown>;
+  const {
+    question,
+    answer,
+    topic = "",
+  } = (body ?? {}) as Record<string, unknown>;
 
   if (typeof question !== "string" || question.trim() === "") {
     return { error: "Question is required" };
@@ -85,4 +89,23 @@ cardsRouter.put("/:id", async (req, res) => {
   }
 
   res.json(toCardResponse(card));
+});
+
+cardsRouter.delete("/:id", async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  const card = await Card.findOneAndDelete({
+    _id: id,
+    userId: res.locals.user.id,
+  });
+  if (!card) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  res.status(204).send();
 });

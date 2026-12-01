@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { createCard } from './api'
 
 function CardForm({ onAdded }: { onAdded?: () => void }) {
@@ -9,7 +9,7 @@ function CardForm({ onAdded }: { onAdded?: () => void }) {
   const [error, setError] = useState('')
   const [added, setAdded] = useState(false)
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: SubmitEvent) => {
     e.preventDefault()
     setError('')
     setAdded(false)

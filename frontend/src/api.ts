@@ -58,6 +58,15 @@ export async function updateCard(id: string, input: CardUpdate): Promise<Card> {
   return res.json()
 }
 
+// DELETE answers 204 without a body, so there is no res.json(), errors come back like at updateCard
+export async function deleteCard(id: string): Promise<void> {
+  const res = await fetch(`/api/cards/${id}`, { method: 'DELETE' })
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.error ?? `Backend answered with ${res.status}`)
+  }
+}
+
 // the list comes newest first from the backend, 401 and other errors end up in SWR's error
 export async function fetchCards(): Promise<Card[]> {
   const res = await fetch('/api/cards')

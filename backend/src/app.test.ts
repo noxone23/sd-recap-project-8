@@ -76,3 +76,42 @@ describe("POST /api/cards", () => {
     expect(Card.create).toHaveBeenCalledWith({ ...validCard, userId: "user-1" });
   });
 });
+
+describe("GET /api/cards (logged in)", () => {
+  beforeEach(() => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue({
+      user: { id: "user-1", name: "Ada" },
+    } as never);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("answers 200 with only the cards of the logged-in user", async () => {
+    const sort = vi.fn().mockResolvedValue([
+      { id: "abc", question: "Q", answer: "A", topic: "web", known: false, userId: "user-1", __v: 0 },
+    ]);
+    vi.spyOn(Card, "find").mockReturnValue({ sort } as never);
+
+    const res = await request(app).get("/api/cards");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([
+      { id: "abc", question: "Q", answer: "A", topic: "web", known: false },
+    ]);
+    expect(Card.find).toHaveBeenCalledWith({ userId: "user-1" });
+    expect(sort).toHaveBeenCalledWith({ _id: -1 });
+  });
+
+  it("answers 200 with an empty list when there are no cards", async () => {
+    vi.spyOn(Card, "find").mockReturnValue({
+      sort: vi.fn().mockResolvedValue([]),
+    } as never);
+
+    const res = await request(app).get("/api/cards");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+});

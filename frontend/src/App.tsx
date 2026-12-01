@@ -1,7 +1,8 @@
-import useSWR from 'swr'
+import useSWR, { mutate as mutateGlobal } from 'swr'
 import { fetchMe, NotLoggedInError } from './api'
 import { authClient } from './auth'
 import CardForm from './CardForm'
+import CardList from './CardList'
 
 function App() {
   const { data: user, error, isLoading, mutate } = useSWR('/api/me', fetchMe, {
@@ -35,7 +36,8 @@ function App() {
           <p>
             Logged in as {user.name} <button onClick={logOut}>Log out</button>
           </p>
-          <CardForm />
+          <CardForm onAdded={() => mutateGlobal('/api/cards')} />
+          <CardList />
         </>
       ) : (
         <button onClick={logIn}>Log in with GitHub</button>

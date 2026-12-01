@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { createCard } from './api'
 
-function CardForm() {
+function CardForm({ onAdded }: { onAdded?: () => void }) {
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
   const [topic, setTopic] = useState('')
@@ -19,6 +19,7 @@ function CardForm() {
       setAnswer('')
       setTopic('')
       setAdded(true)
+      onAdded?.()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
     }

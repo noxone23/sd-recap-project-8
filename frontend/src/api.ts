@@ -41,3 +41,10 @@ export async function createCard(input: NewCard): Promise<Card> {
   }
   return res.json()
 }
+
+// the list comes newest first from the backend, 401 and other errors end up in SWR's error
+export async function fetchCards(): Promise<Card[]> {
+  const res = await fetch('/api/cards')
+  if (!res.ok) throw new Error(`Backend answered with ${res.status}`)
+  return res.json()
+}

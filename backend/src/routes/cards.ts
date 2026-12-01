@@ -23,7 +23,9 @@ cardsRouter.post("/", async (req, res) => {
     return;
   }
   if (typeof topic !== "string" || topic.trim().length > 40) {
-    res.status(400).json({ error: "Topic must be a text of at most 40 characters" });
+    res
+      .status(400)
+      .json({ error: "Topic must be a text of at most 40 characters" });
     return;
   }
 
@@ -35,4 +37,12 @@ cardsRouter.post("/", async (req, res) => {
   });
 
   res.status(201).json(toCardResponse(card));
+});
+
+cardsRouter.get("/", async (req, res) => {
+  const cards = await Card.find({ userId: res.locals.user.id }).sort({
+    _id: -1,
+  });
+
+  res.json(cards.map(toCardResponse));
 });

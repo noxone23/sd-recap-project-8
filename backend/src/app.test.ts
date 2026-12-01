@@ -115,3 +115,27 @@ describe("GET /api/cards (logged in)", () => {
     expect(res.body).toEqual([]);
   });
 });
+
+describe("DELETE /api/cards/:id (logged in)", () => {
+  beforeEach(() => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue({
+      user: { id: "user-1", name: "Ada" },
+    } as never);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("answers 404 for the card of another user", async () => {
+    // the owner is part of the filter, so a card of someone else is simply not found
+    vi.spyOn(Card, "findOneAndDelete").mockResolvedValue(null as never);
+    const id = "64b7f0c2a1b2c3d4e5f60718";
+
+    const res = await request(app).delete(`/api/cards/${id}`);
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Card not found" });
+    expect(Card.findOneAndDelete).toHaveBeenCalledWith({ _id: id, userId: "user-1" });
+  });
+});

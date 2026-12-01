@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { updateCard } from './api'
+import type { SubmitEvent } from 'react'
+import { deleteCard, updateCard } from './api'
 import type { Card } from './api'
 
 function CardItem({ card, onChanged }: { card: Card; onChanged: () => void }) {
@@ -25,6 +25,16 @@ function CardItem({ card, onChanged }: { card: Card; onChanged: () => void }) {
     }
   }
 
+  const remove = async () => {
+    setError('')
+    try {
+      await deleteCard(card.id)
+      onChanged()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong')
+    }
+  }
+
   const startEdit = () => {
     setQuestion(card.question)
     setAnswer(card.answer)
@@ -33,7 +43,7 @@ function CardItem({ card, onChanged }: { card: Card; onChanged: () => void }) {
     setEditing(true)
   }
 
-  const save = async (e: FormEvent) => {
+  const save = async (e: SubmitEvent) => {
     e.preventDefault()
     setError('')
     try {
@@ -75,7 +85,8 @@ function CardItem({ card, onChanged }: { card: Card; onChanged: () => void }) {
       </label>{' '}
       <strong>{card.question}</strong> {card.answer}
       {card.topic && <em> ({card.topic})</em>}{' '}
-      <button onClick={startEdit}>Edit</button>
+      <button onClick={startEdit}>Edit</button>{' '}
+      <button onClick={remove}>Delete</button>
       {error && <p role="alert">{error}</p>}
     </li>
   )

@@ -57,7 +57,7 @@ function CardItem({ card, onChanged }: { card: Card; onChanged: () => void }) {
 
   if (editing) {
     return (
-      <li>
+      <li className={card.known ? 'known' : undefined}>
         <form onSubmit={save}>
           <label>
             Question <input value={question} onChange={(e) => setQuestion(e.target.value)} />
@@ -79,7 +79,7 @@ function CardItem({ card, onChanged }: { card: Card; onChanged: () => void }) {
   }
 
   return (
-    <li>
+    <li className={card.known ? 'known' : undefined}>
       <label>
         <input type="checkbox" checked={card.known} onChange={toggleKnown} /> known
       </label>{' '}

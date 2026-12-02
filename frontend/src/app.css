@@ -1,0 +1,441 @@
+/*
+  Look of the app: soft and warm, round shapes, coral as accent.
+  Loaded after index.css (see main.tsx), so it overrides the Vite template there.
+  The components have no class names, so everything is selected by element.
+*/
+
+:root {
+  /* platinum silver, mocha brown and lavender */
+  --fc-bg: #e4e3e6;
+  --fc-surface: #f6f5f7;
+  --fc-text: #4a3527;
+  --fc-muted: #6b5748;
+  --fc-border: #cbc8d0;
+  --fc-accent: #7c66ba;
+  --fc-accent-soft: #e9e4f4;
+  --fc-danger: #a3302f;
+  --fc-danger-bg: #f6e2e2;
+  --fc-known: #5f4b9e;
+  --fc-known-bg: #e9e4f4;
+  /* stronger colors for the hover of the quiet text buttons */
+  --fc-accent-strong: #5f4b9e;
+  --fc-accent-hover-bg: #d4cbec;
+  --fc-danger-hover-bg: #f0c2c2;
+  --fc-shadow: 0 4px 14px rgba(74, 53, 39, 0.1);
+
+  /* the template has a dark mode, this design is light only */
+  color-scheme: light;
+  font: 16px/1.55 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: normal;
+  color: var(--fc-text);
+  background: var(--fc-bg);
+}
+
+body {
+  margin: 0;
+  background: var(--fc-bg);
+  color: var(--fc-text);
+}
+
+/* undo the centered 1126px column of the template */
+#root {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  text-align: left;
+  border-inline: 0;
+  min-height: 0;
+  display: block;
+}
+
+main,
+#root > p {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 4rem;
+  box-sizing: border-box;
+}
+
+#root > p {
+  padding-bottom: 0;
+  color: var(--fc-muted);
+}
+
+h1,
+h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+  color: var(--fc-text);
+}
+
+h1 {
+  font-size: 2.4rem;
+  margin: 0 0 0.5rem;
+  color: var(--fc-accent);
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.85rem;
+}
+
+/* "Logged in as Ada [Log out]", the empty state, the messages */
+main > p {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--fc-muted);
+}
+
+/* "Log in with GitHub" and "Try again" */
+main > button {
+  margin-top: 1rem;
+}
+
+/* "Log out" is a quiet text button on the right of the header line, like Edit and Delete */
+main > p > button {
+  margin-left: auto;
+  padding: 0.15rem 0.8rem;
+  font-size: 0.85rem;
+  background: transparent;
+  border-color: transparent;
+  color: var(--fc-muted);
+}
+
+main > p > button:hover {
+  background: var(--fc-accent-hover-bg);
+  border-color: transparent;
+  color: var(--fc-accent-strong);
+}
+
+/* form to add a card */
+main > form {
+  background: var(--fc-surface);
+  border-radius: 20px;
+  padding: 1.5rem;
+  margin: 1.75rem 0;
+  box-shadow: var(--fc-shadow);
+}
+
+form p {
+  margin: 0 0 0.85rem;
+}
+
+form label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fc-muted);
+}
+
+input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--fc-border);
+  border-radius: 14px;
+  font: inherit;
+  background: #fbfafc;
+  color: var(--fc-text);
+}
+
+input[type='checkbox'] {
+  accent-color: var(--fc-accent);
+}
+
+input:focus-visible {
+  outline: none;
+  border-color: var(--fc-accent);
+}
+
+/* buttons */
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.4rem 1.1rem;
+  border: 2px solid var(--fc-border);
+  border-radius: 999px;
+  background: var(--fc-surface);
+  color: var(--fc-text);
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--fc-accent);
+  color: var(--fc-accent);
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(124, 102, 186, 0.4);
+  outline-offset: 2px;
+}
+
+button[type='submit'],
+main > button {
+  background: var(--fc-accent);
+  border-color: var(--fc-accent);
+  color: #fff;
+}
+
+button[type='submit']:hover,
+main > button:hover {
+  filter: brightness(1.08);
+  color: #fff;
+}
+
+/* error messages */
+[role='alert'] {
+  margin: 0.85rem 0 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--fc-danger-bg);
+  color: var(--fc-danger);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* "Card added", the last paragraph of the form (it has no top margin from "form p", so it stuck to the button) */
+main > form > p:last-child:not([role='alert']) {
+  margin: 0.85rem 0 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--fc-accent-soft);
+  color: var(--fc-known);
+  font-weight: 600;
+  border-radius: 12px;
+}
+
+/* "Loading cards…" and "You have no cards yet.", the paragraphs after the form */
+main > form ~ p:not([role='alert']) {
+  display: block;
+  padding: 1.5rem 1rem;
+  border: 2px dashed var(--fc-border);
+  border-radius: 18px;
+  text-align: center;
+}
+
+/* list of cards */
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+  overflow-wrap: anywhere;
+  background: var(--fc-surface);
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
+  box-shadow: var(--fc-shadow);
+}
+
+/* the "known" checkbox */
+li > label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--fc-muted);
+}
+
+/* the question fills the rest of the first line, so answer, topic and buttons start the second */
+li > strong {
+  flex: 1 1 calc(100% - 7rem);
+  font-size: 1.05rem;
+}
+
+/* the topic */
+li > em {
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fc-accent);
+  background: var(--fc-accent-soft);
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+}
+
+li > button:first-of-type {
+  margin-left: auto;
+}
+
+/* Edit and Delete are quiet text buttons: pointing at them shows a fill and a clear border, Delete turns red */
+li > button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fc-muted);
+}
+
+li > button:hover {
+  background: var(--fc-accent-hover-bg);
+  border-color: transparent;
+  color: var(--fc-accent-strong);
+}
+
+/* on a known card the lavender fill would be the same as the card itself, so it turns white */
+li.known > button:hover {
+  background: #fff;
+}
+
+li > button:last-of-type:hover {
+  background: var(--fc-danger-hover-bg);
+  border-color: transparent;
+  color: var(--fc-danger);
+}
+
+/* a known card (CardItem.tsx gives it the class, also while it is edited) */
+li.known {
+  background: var(--fc-known-bg);
+}
+
+/* the topic would vanish in the lavender of a known card */
+li.known > em {
+  background: var(--fc-surface);
+}
+
+li.known > label {
+  color: var(--fc-known);
+  font-weight: 600;
+}
+
+/* edit form inside a card */
+li form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+li form label {
+  flex: 1 1 12rem;
+}
+
+li form [role='alert'] {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Edit, Delete, Save and Cancel are all the same, smaller size */
+li button {
+  padding: 0.15rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+/* Save and Cancel are quiet text buttons too, like Edit and Delete below */
+li form button,
+li form button[type='submit'] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fc-muted);
+}
+
+li form button:hover,
+li form button[type='submit']:hover {
+  background: var(--fc-accent-hover-bg);
+  border-color: transparent;
+  color: var(--fc-accent-strong);
+  filter: none;
+}
+
+li.known form button:hover,
+li.known form button[type='submit']:hover {
+  background: #fff;
+}
+
+/* light motion: soft transitions and a gentle fade-in */
+button,
+input:not([type='checkbox']),
+li {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease,
+    transform 0.15s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0) scale(0.97);
+}
+
+input:focus-visible {
+  box-shadow: 0 0 0 4px rgba(124, 102, 186, 0.18);
+}
+
+li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(74, 53, 39, 0.14);
+}
+
+@keyframes fc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+h1,
+main > p,
+main > form,
+main > form > p:last-child:not([role='alert']),
+li,
+[role='alert'] {
+  animation: fc-rise 0.4s ease backwards;
+}
+
+/* the cards come in one after another */
+li:nth-child(2) {
+  animation-delay: 0.05s;
+}
+li:nth-child(3) {
+  animation-delay: 0.1s;
+}
+li:nth-child(4) {
+  animation-delay: 0.15s;
+}
+li:nth-child(5) {
+  animation-delay: 0.2s;
+}
+li:nth-child(n + 6) {
+  animation-delay: 0.25s;
+}
+
+/* touch screens have no hover, so the quiet text buttons get a thin border to look like buttons */
+@media (hover: none) {
+  main > p > button,
+  li > button,
+  li form button,
+  li form button[type='submit'] {
+    border-color: var(--fc-border);
+  }
+}
+
+/* whoever asked the system for less motion gets none */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

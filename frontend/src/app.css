@@ -74,6 +74,7 @@ h1 {
   font-size: 2.4rem;
   margin: 0 0 0.5rem;
   color: var(--fc-accent);
+  text-align: center;
 }
 
 h2 {
@@ -93,6 +94,12 @@ main > p {
 /* "Log in with GitHub" and "Try again" */
 main > button {
   margin-top: 1rem;
+}
+
+/* "Log in with GitHub" follows the heading directly and sits in the middle below it */
+main > h1 + button {
+  display: block;
+  margin: 1rem auto 0;
 }
 
 /* "Log out" is a quiet text button on the right of the header line, like Edit and Delete */
